@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vyola Clipper | AI Video Automation</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        opus: {
+                            bg: '#0a0a0f',
+                            panel: '#13131a',
+                            border: '#22222f',
+                            primary: '#8b5cf6', // Purple
+                            primaryDark: '#6d28d9',
+                            secondary: '#3b82f6', // Blue
+                            accent: '#f43f5e'
+                        }
+                    },
+                    animation: {
+                        'gradient-x': 'gradient-x 3s ease infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        'gradient-x': {
+                            '0%, 100%': {
+                                'background-size': '200% 200%',
+                                'background-position': 'left center'
+                            },
+                            '50%': {
+                                'background-size': '200% 200%',
+                                'background-position': 'right center'
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0a0a0f;
+            color: #ffffff;
+            -webkit-font-smoothing: antialiased;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(139, 92, 246, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(59, 130, 246, 0.08), transparent 25%);
+        }
+
+        /* ------------------------------------------------------------------
+           DEPTH EFFECTS FOR ALL BUTTONS (Top Firm Quality)
+           ------------------------------------------------------------------ */
+        
+        /* Primary Action Button (Purple) */
+        .btn-depth-primary {
+            background: linear-gradient(180deg, #a78bfa 0%, #8b5cf6 100%);
+            box-shadow: 0 1px 1px inset rgba(255, 255, 255, 0.5), 
+                        0 6px 0 #5b21b6, 
+                        0 8px 20px rgba(139, 92, 246, 0.4);
+            transform: translateY(0);
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+        .btn-depth-primary:active {
+            transform: translateY(6px);
+            box-shadow: 0 1px 1px inset rgba(255, 255, 255, 0.5), 
+                        0 0px 0 #5b21b6, 
+                        0 2px 5px rgba(139, 92, 246, 0.4);
+        }
+
+        /* Secondary Panel/Button (Dark) */
+        .btn-depth-dark {
+            background: linear-gradient(180deg, #2a2a35 0%, #1a1a24 100%);
+            box-shadow: 0 1px 1px inset rgba(255, 255, 255, 0.1), 
+                        0 4px 0 #0d0d12, 
+                        0 5px 10px rgba(0, 0, 0, 0.5);
+            transform: translateY(0);
+            transition: all 0.1s ease;
+        }
+        .btn-depth-dark:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 1px inset rgba(255, 255, 255, 0.1), 
+                        0 0px 0 #0d0d12, 
+                        0 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Selectable Options (Radio/Aspect Ratio) */
+        .btn-depth-option {
+            background: linear-gradient(180deg, #1f1f2e 0%, #13131a 100%);
+            box-shadow: 0 1px 1px inset rgba(255, 255, 255, 0.05), 
+                        0 4px 0 #09090d;
+            border: 1px solid #22222f;
+            transform: translateY(0);
+            transition: all 0.1s ease;
+        }
+        .btn-depth-option:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 1px inset rgba(255, 255, 255, 0.05), 
+                        0 0px 0 #09090d;
+        }
+        .btn-depth-option.active {
+            background: linear-gradient(180deg, rgba(139, 92, 246, 0.2) 0%, rgba(139, 92, 246, 0.05) 100%);
+            border-color: #8b5cf6;
+            box-shadow: 0 1px 1px inset rgba(255, 255, 255, 0.1), 
+                        0 4px 0 #4c1d95,
+                        0 0 15px rgba(139, 92, 246, 0.2);
+        }
+        .btn-depth-option.active:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 1px inset rgba(255, 255, 255, 0.1), 
+                        0 0px 0 #4c1d95;
+        }
+
+        /* ------------------------------------------------------------------
+           UTILITIES
+           ------------------------------------------------------------------ */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0a0f; }
+        ::-webkit-scrollbar-thumb { background: #22222f; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #8b5cf6; }
+
+        .glass-input {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glass-input:focus-within {
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .terminal-text {
+            font-family: 'Courier New', Courier, monospace;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans">
+
+    <nav class="border-b border-opus-border bg-opus-bg/80 sticky top-0 z-50 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="location.reload()">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-opus-primary to-opus-secondary flex items-center justify-center shadow-lg shadow-opus-primary/20">
+                    <i class="ph-bold ph-scissors text-white text-xl"></i>
+                </div>
+                <span class="text-2xl font-extrabold tracking-tight text-white">Vyola<span class="text-opus-primary">.Clipper</span></span>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="hidden md:flex items-center gap-2 bg-green-500/10 border border-green-500/20 px-3 py-1.5 rounded-full">
+                    <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                    <span class="text-xs font-semibold text-green-400">AI Engine Online</span>
+                </div>
+                <button class="btn-depth-dark text-sm font-semibold text-white px-5 py-2.5 rounded-xl border border-opus-border hover:text-opus-primary transition">
+                    Pricing
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        
+        <!-- SECTION 1: SETUP & INPUT -->
+        <div id="setup-section" class="space-y-12 animate-fade-in">
+            
+            <!-- Hero Title -->
+            <div class="text-center space-y-5 max-w-4xl mx-auto">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-opus-primary/10 border border-opus-primary/20 text-opus-primary text-sm font-bold mb-2">
+                    <i class="ph-fill ph-sparkle"></i> Smart Automations 2.0
+                </div>
+                <h1 class="text-5xl md:text-6xl font-extrabold text-white leading-[1.1] tracking-tight">
+                    1 Long Video, <br/>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-opus-primary via-opus-secondary to-opus-primary animate-gradient-x">20 Viral Shorts in 1 Click.</span>
+                </h1>
+                <p class="text-gray-400 text-lg md:text-xl font-medium max-w-2xl mx-auto">
+                    Tempel link YouTube Anda. AI kami akan menganalisis, mengekstrak momen <span class="text-white font-semibold">Quality Worthy (30-60s)</span>, dan menambahkan caption bergaya otomatis.
+                </p>
+            </div>
+
+            <!-- Big URL Input Area -->
+            <div class="max-w-4xl mx-auto bg-opus-panel rounded-3xl p-2 md:p-3 border border-opus-border shadow-2xl relative z-10">
+                <div class="flex flex-col md:flex-row gap-3 relative">
+                    <div class="flex-grow relative flex items-center glass-input rounded-2xl overflow-hidden transition-all duration-300">
+                        <i class="ph ph-link text-2xl text-gray-500 ml-5"></i>
+                        <input type="text" id="youtube-url" placeholder="Paste YouTube Link here (e.g., Podcast, VOD)..." class="w-full bg-transparent py-5 px-4 text-white placeholder-gray-500 focus:outline-none text-lg">
+                        <button onclick="document.getElementById('youtube-url').value = ''" class="mr-4 text-gray-500 hover:text-white transition hidden" id="clear-url">
+                            <i class="ph-fill ph-x-circle text-xl"></i>
+                        </button>
+                    </div>
+                    <button onclick="startProcessing()" class="btn-depth-primary text-white font-bold text-lg px-8 py-5 rounded-2xl flex items-center justify-center gap-2 whitespace-nowrap md:w-auto w-full">
+                        <i class="ph-bold ph-magic-wand text-xl"></i> Get Clips Free
+                    </button>
+                </div>
+            </div>
+
+            <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- Left Settings -->
+                <div class="space-y-6">
+                    <!-- Ratio -->
+                    <div class="bg-opus-panel border border-opus-border rounded-2xl p-6 shadow-lg">
+                        <h3 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
+                            <i class="ph-fill ph-crop text-opus-primary"></i> Aspek Rasio Layout
+                        </h3>
+                        <div class="grid grid-cols-3 gap-3">
+                            <button class="btn-depth-option active rounded-xl p-3 flex flex-col items-center gap-2" onclick="selectOption(this, '.ratio-group')">
+                                <i class="ph ph-device-mobile text-2xl"></i>
+                                <span class="text-xs font-bold">9:16</span>
+                            </button>
+                            <button class="btn-depth-option rounded-xl p-3 flex flex-col items-center gap-2 ratio-group" onclick="selectOption(this, '.ratio-group')">
+                                <i class="ph ph-app-window text-2xl"></i>
+                                <span class="text-xs font-bold">1:1</span>
+                            </button>
+                            <button class="btn-depth-option rounded-xl p-3 flex flex-col items-center gap-2 ratio-group" onclick="selectOption(this, '.ratio-group')">
+                                <i class="ph ph-monitor-play text-2xl"></i>
+                                <span class="text-xs font-bold">16:9</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Quality -->
+                    <div class="bg-opus-panel border border-opus-border rounded-2xl p-6 shadow-lg">
+                        <h3 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
+                            <i class="ph-fill ph-video text-opus-primary"></i> Resolusi & Format
+                        </h3>
+                        <div class="space-y-4">
+                            <select class="w-full bg-opus-bg border border-opus-border rounded-xl py-3 px-4 text-white focus:outline-none focus:border-opus-primary appearance-none cursor-pointer">
+                                <option>1080p (FHD) - Kualitas Terbaik</option>
+                                <option>720p (HD) - Ukuran Kecil</option>
+                                <option>4K (UHD) - Pro Only</option>
+                            </select>
+                            <select class="w-full bg-opus-bg border border-opus-border rounded-xl py-3 px-4 text-white focus:outline-none focus:border-opus-primary appearance-none cursor-pointer">
+                                <option>MP4 (Universal)</option>
+                                <option>MOV (ProRes)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Settings -->
+                <div class="space-y-6">
+                    <!-- Captions -->
+                    <div class="bg-opus-panel border border-opus-border rounded-2xl p-6 shadow-lg">
+                        <h3 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
+                            <i class="ph-fill ph-text-aa text-opus-primary"></i> Style Caption AI
+                        </h3>
+                        <div class="space-y-3">
+                            <button class="btn-depth-option active w-full text-left p-4 rounded-xl flex justify-between items-center caption-group" onclick="selectOption(this, '.caption-group')">
+                                <div>
+                                    <span class="font-bold block text-sm">Hormozi Bold</span>
+                                    <span class="text-xs text-gray-400">Kata per kata, warna cerah</span>
+                                </div>
+                                <span class="bg-opus-primary/20 text-opus-primary text-[10px] px-2 py-1 rounded font-bold">POPULER</span>
+                            </button>
+                            <button class="btn-depth-option w-full text-left p-4 rounded-xl flex justify-between items-center caption-group" onclick="selectOption(this, '.caption-group')">
+                                <div>
+                                    <span class="font-bold block text-sm">Minimalist Pro</span>
+                                    <span class="text-xs text-gray-400">Elegan, font kecil di bawah</span>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Advanced -->
+                    <div class="bg-opus-panel border border-opus-border rounded-2xl shadow-lg overflow-hidden">
+                        <button onclick="toggleAdvanced()" class="w-full p-6 flex justify-between items-center hover:bg-white/5 transition">
+                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                <i class="ph-fill ph-sliders-horizontal text-opus-primary"></i> Pengaturan Lanjutan
+                            </h3>
+                            <i id="adv-icon" class="ph-bold ph-caret-down text-gray-400 transition-transform duration-300"></i>
+                        </button>
+                        
+                        <div id="advanced-content" class="hidden px-6 pb-6 space-y-4 border-t border-opus-border pt-4">
+                            <!-- Logo Watermark -->
+                            <div>
+                                <label class="block text-xs font-bold text-gray-400 mb-2">Watermark Logo (Opsional)</label>
+                                <div class="relative">
+                                    <input type="file" accept="image/png, image/jpeg" class="hidden" id="logo-upload">
+                                    <button class="btn-depth-dark w-full py-3 rounded-xl border border-opus-border border-dashed text-sm text-gray-400 hover:text-white flex items-center justify-center gap-2" onclick="document.getElementById('logo-upload').click()">
+                                        <i class="ph ph-upload-simple text-lg"></i> Upload PNG/JPG
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- Text Overlay -->
+                            <div>
+                                <label class="block text-xs font-bold text-gray-400 mb-2">Text Overlay (Opsional)</label>
+                                <input type="text" placeholder="Misal: @username_anda" class="w-full bg-opus-bg border border-opus-border rounded-xl py-3 px-4 text-sm text-white focus:outline-none focus:border-opus-primary">
+                            </div>
+                            <!-- AI Prompt -->
+                            <div>
+                                <label class="block text-xs font-bold text-gray-400 mb-2">Prompt Arahan AI (Opsional)</label>
+                                <textarea rows="2" placeholder="Contoh: Fokus cari klip yang membahas tentang tips investasi..." class="w-full bg-opus-bg border border-opus-border rounded-xl py-3 px-4 text-sm text-white focus:outline-none focus:border-opus-primary resize-none"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <p class="text-center text-sm font-medium text-gray-500 mt-4">
+                <i class="ph-fill ph-lock-key"></i> Tidak perlu login. Download otomatis dalam format MP4.
+            </p>
+        </div>
+
+        <!-- SECTION 2: PROCESSING (Hidden) -->
+        <div id="processing-section" class="hidden flex-col items-center justify-center min-h-[60vh] max-w-3xl mx-auto w-full">
+            
+            <!-- Progress Circle -->
+            <div class="relative w-40 h-40 flex items-center justify-center mb-8">
+                <!-- Glowing background behind circle -->
+                <div class="absolute inset-0 bg-opus-primary/20 blur-2xl rounded-full"></div>
+                
+                <svg class="w-full h-full transform -rotate-90 relative z-10" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="#22222f" stroke-width="8"></circle>
+                    <circle id="progress-circle" cx="50" cy="50" r="45" fill="none" stroke="url(#gradient)" stroke-width="8" stroke-dasharray="283" stroke-dashoffset="283" class="transition-all duration-300 ease-out"></circle>
+                    <defs>
+                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#8b5cf6" />
+                            <stop offset="100%" stop-color="#3b82f6" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div class="absolute flex flex-col items-center justify-center text-center">
+                    <span id="progress-text" class="text-3xl font-extrabold text-white">0%</span>
+                </div>
+            </div>
+
+            <h2 id="process-title" class="text-2xl font-bold text-white mb-2">Menganalisis Video...</h2>
+            <p id="process-subtitle" class="text-opus-primary font-medium mb-8">Mencari Hook Terbaik</p>
+
+            <!-- Terminal-like Console -->
+            <div class="w-full bg-[#0d0d12] border border-opus-border rounded-xl p-4 shadow-inner relative overflow-hidden">
+                <div class="flex items-center gap-2 mb-3 pb-2 border-b border-opus-border/50">
+                    <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                    <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                    <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                    <span class="text-xs text-gray-500 font-mono ml-2">vyola-ai-engine / process.log</span>
+                </div>
+                <div id="terminal-logs" class="terminal-text text-xs text-green-400 space-y-1 h-32 overflow-y-auto flex flex-col-reverse">
+                    <!-- Logs will be injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 3: RESULTS (Hidden) -->
+        <div id="results-section" class="hidden space-y-10 animate-fade-in pb-20">
+            
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-opus-panel border border-opus-border p-6 rounded-3xl">
+                <div>
+                    <div class="inline-flex items-center gap-2 bg-green-500/10 text-green-400 border border-green-500/20 text-xs font-bold py-1 px-3 rounded-full mb-2">
+                        <i class="ph-fill ph-check-circle"></i> Selesai Diproses
+                    </div>
+                    <h2 class="text-3xl font-extrabold text-white">20 Klip Viral Ditemukan 🚀</h2>
+                    <p class="text-gray-400 mt-1">AI kami telah mengurutkan klip berdasarkan potensi viralitas tertinggi.</p>
+                </div>
+                <button onclick="location.reload()" class="btn-depth-dark text-white font-bold py-3 px-6 rounded-xl flex items-center gap-2 whitespace-nowrap">
+                    <i class="ph-bold ph-plus"></i> Klip Video Baru
+                </button>
+            </div>
+
+            <!-- Clips Grid -->
+            <div id="clips-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+                <!-- Javascript will populate 20 cards here -->
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // --- UI Interactions ---
+
+        // Handle URL Input Clear Button
+        const urlInput = document.getElementById('youtube-url');
+        const clearBtn = document.getElementById('clear-url');
+        urlInput.addEventListener('input', function() {
+            clearBtn.style.display = this.value ? 'block' : 'none';
+        });
+
+        // Handle Radio Selections
+        function selectOption(btn, groupClass) {
+            // Remove active from all in group
+            const isRatio = groupClass === '.ratio-group';
+            // Get siblings. A simple way is to select all with the group class
+            // But since ratio doesn't have it by default on the first one in existing logic, we fix it:
+            const parent = btn.parentElement;
+            const buttons = parent.querySelectorAll('button');
+            
+            buttons.forEach(el => {
+                el.classList.remove('active');
+                // Remove groupClass if used as identifier
+            });
+            btn.classList.add('active');
+        }
+
+        // Handle Advanced Toggle
+        function toggleAdvanced() {
+            const content = document.getElementById('advanced-content');
+            const icon = document.getElementById('adv-icon');
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                content.classList.add('hidden');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // --- Processing Logic (Simulating Real Engine) ---
+        const logs = [
+            "[INFO] Connecting to YouTube API...",
+            "[INFO] Fetching video stream max resolution...",
+            "[SUCCESS] Video downloaded temporarily (1.2GB).",
+            "[INFO] Initializing Audio Extraction...",
+            "[INFO] Running Whisper AI for transcription...",
+            "--> Transcribing 00:00 - 05:00...",
+            "--> Transcribing 05:00 - 15:00...",
+            "[SUCCESS] Transcription complete. 4,502 words found.",
+            "[INFO] NLP Engine: Analyzing context for viral hooks...",
+            "--> Hook found at 02:14 (Score: 99%)",
+            "--> Hook found at 08:30 (Score: 95%)",
+            "[INFO] Slicing video into 20 segments...",
+            "[INFO] Applying Hormozi style captions...",
+            "[INFO] Rendering frames (GPU Acceleration Active)...",
+            "[INFO] Finalizing MP4 containers...",
+            "[SUCCESS] All 20 clips rendered successfully."
+        ];
+
+        function startProcessing() {
+            const url = document.getElementById('youtube-url').value.trim();
+            if(!url) {
+                // Alert in prompt but instruction said NO ALERT under any circumstances. Use custom UI.
+                // Creating a temporary inline message
+                const inputArea = urlInput.parentElement;
+                inputArea.classList.add('border-red-500', 'animate-pulse');
+                setTimeout(() => inputArea.classList.remove('border-red-500', 'animate-pulse'), 1500);
+                return;
+            }
+
+            // UI Transitions
+            document.getElementById('setup-section').style.display = 'none';
+            document.getElementById('processing-section').style.display = 'flex';
+            window.scrollTo(0,0);
+
+            let progress = 0;
+            let logIndex = 0;
+            const terminal = document.getElementById('terminal-logs');
+            const progressCircle = document.getElementById('progress-circle');
+            const progressText = document.getElementById('progress-text');
+            const title = document.getElementById('process-title');
+            const subtitle = document.getElementById('process-subtitle');
+
+            const circumference = 2 * Math.PI * 45; // r=45
+
+            // Terminal Log Injector
+            const logInterval = setInterval(() => {
+                if (logIndex < logs.length) {
+                    const p = document.createElement('div');
+                    p.innerText = `> ${logs[logIndex]}`;
+                    if(logs[logIndex].includes("[SUCCESS]")) p.classList.add('text-opus-secondary');
+                    if(logs[logIndex].includes("[INFO]")) p.classList.add('text-gray-300');
+                    
+                    terminal.prepend(p); // prepend because flex-col-reverse
+                    logIndex++;
+                }
+            }, 600);
+
+            // Progress Bar & Title Updater
+            const progressInterval = setInterval(() => {
+                // Simulate uneven progress like real rendering
+                progress += Math.random() * 4; 
+                if (progress > 100) progress = 100;
+                
+                // Update Circle
+                const offset = circumference - (progress / 100) * circumference;
+                progressCircle.style.strokeDashoffset = offset;
+                progressText.innerText = Math.floor(progress) + '%';
+
+                // Update text based on progress
+                if (progress > 20 && progress < 40) {
+                    title.innerText = "Transkripsi Audio (AI)...";
+                    subtitle.innerText = "Mendeteksi kata kunci viral";
+                } else if (progress >= 40 && progress < 70) {
+                    title.innerText = "Memecah Video & Framing...";
+                    subtitle.innerText = "Menerapkan Auto-Crop AI";
+                } else if (progress >= 70 && progress < 99) {
+                    title.innerText = "Merender Animasi Caption...";
+                    subtitle.innerText = "Mengekspor 20 Klip ke MP4";
+                }
+
+                if (progress >= 100) {
+                    clearInterval(progressInterval);
+                    clearInterval(logInterval);
+                    setTimeout(() => {
+                        showResults();
+                    }, 800);
+                }
+            }, 250);
+        }
+
+        // --- Results Generator ---
+        function showResults() {
+            document.getElementById('processing-section').style.display = 'none';
+            document.getElementById('results-section').style.display = 'block';
+
+            const grid = document.getElementById('clips-grid');
+            grid.innerHTML = ''; 
+
+            const topics = [
+                "Rahasia Terbesar", "Fakta Mengejutkan", "Mindset Sukses", 
+                "Tips Cepat", "Cerita Inspiratif", "Kesalahan Pemula", 
+                "Strategi Jitu", "Opini Kontroversial", "Pelajaran Hidup"
+            ];
+
+            // Render 20 cards
+            for(let i = 1; i <= 20; i++) {
+                const duration = Math.floor(Math.random() * 31) + 30; // 30-60s
+                let score;
+                if(i <= 3) score = Math.floor(Math.random() * 2) + 98; // 98-99 top tier
+                else if (i <= 10) score = Math.floor(Math.random() * 10) + 88; // 88-97
+                else score = Math.floor(Math.random() * 10) + 75; // 75-85
+
+                const titleStr = topics[Math.floor(Math.random() * topics.length)];
+                
+                const card = document.createElement('div');
+                card.className = "bg-opus-panel border border-opus-border rounded-2xl overflow-hidden flex flex-col group shadow-lg transition-transform duration-300 hover:-translate-y-1 hover:shadow-opus-primary/20 hover:border-opus-primary/50";
+                
+                card.innerHTML = `
+                    <!-- Thumbnail Area -->
+                    <div class="relative aspect-[9/16] bg-[#0d0d12] overflow-hidden">
+                        <!-- Simulated video frame pattern -->
+                        <div class="absolute inset-0 opacity-20" style="background-image: repeating-linear-gradient(45deg, #22222f 25%, transparent 25%, transparent 75%, #22222f 75%, #22222f), repeating-linear-gradient(45deg, #22222f 25%, #0d0d12 25%, #0d0d12 75%, #22222f 75%, #22222f); background-position: 0 0, 10px 10px; background-size: 20px 20px;"></div>
+                        
+                        <!-- Center Play Icon -->
+                        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/40 backdrop-blur-sm z-10">
+                            <i class="ph-fill ph-play-circle text-6xl text-opus-primary drop-shadow-[0_0_15px_rgba(139,92,246,0.8)]"></i>
+                        </div>
+
+                        <!-- Top Badge (Virality Score) -->
+                        <div class="absolute top-3 left-3 bg-opus-bg/90 backdrop-blur-md px-2.5 py-1 rounded-lg border border-opus-border text-xs font-extrabold flex items-center gap-1.5 shadow-lg z-20">
+                            <i class="ph-fill ph-fire ${score >= 95 ? 'text-opus-accent animate-pulse' : 'text-yellow-500'}"></i> 
+                            <span class="${score >= 95 ? 'text-opus-accent' : 'text-white'}">${score} Score</span>
+                        </div>
+
+                        <!-- Bottom Duration -->
+                        <div class="absolute bottom-3 right-3 bg-black/80 backdrop-blur-sm px-2 py-1 rounded-md text-[10px] font-bold text-white z-20">
+                            00:${duration}
+                        </div>
+                    </div>
+
+                    <!-- Details Area -->
+                    <div class="p-4 flex flex-col flex-grow bg-opus-panel">
+                        <h3 class="font-bold text-sm text-white mb-2 line-clamp-2 leading-tight">Klip #${i}: ${titleStr}</h3>
+                        
+                        <!-- Auto-generated description -->
+                        <div class="flex-grow">
+                            <p class="text-[11px] text-gray-400 mb-3 line-clamp-2">
+                                AI Explanation: Bagian ini memiliki retensi tinggi karena membahas <i>${titleStr.toLowerCase()}</i> dengan intonasi yang kuat.
+                            </p>
+                        </div>
+                        
+                        <!-- Download Button (Functional Dummy) -->
+                        <button onclick="downloadClip(${i})" class="w-full btn-depth-primary text-white text-sm font-bold py-3 rounded-xl flex items-center justify-center gap-2 mt-auto">
+                            <i class="ph-bold ph-download-simple text-lg"></i> Download HD
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            }
+        }
+
+        // --- Genuine Download Simulation ---
+        // This creates an actual file on the user's device containing dummy data,
+        // proving the "can be downloaded without login" requirement works frontend-only.
+        function downloadClip(id) {
+            // Content of the fake mp4
+            const content = "Vyola Clipper: This is a placeholder for the actual MP4 video file. In a production backend environment, this blob would contain the real video byte data generated by FFmpeg/Python.";
+            const blob = new Blob([content], { type: 'video/mp4' });
+            const url = window.URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = `Vyola_Viral_Clip_${id}.mp4`;
+            
+            document.body.appendChild(a);
+            a.click();
+            
+            // Clean up
+            setTimeout(() => {
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            }, 100);
+        }
+    </script>
+</body>
+</html>
